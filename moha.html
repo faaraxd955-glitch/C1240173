@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Expense tracker</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+  font-family: Arial, sans-serif;
+  background:#f1f5f9;
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:16px;
+}
+.card{
+  width:100%;
+  max-width:400px;
+  background:#fff;
+  padding:24px;
+  border-radius:20px;
+  box-shadow:0 10px 25px rgba(0,0,0,.1);
+}
+h1{
+  text-align:center;
+  color:#4f46e5;
+  margin-bottom:16px;
+}
+.summary{
+  display:grid;
+  gap:12px;
+  margin-bottom:20px;
+}
+.box{
+  padding:16px;
+  border-radius:14px;
+}
+.total{
+  background:#4f46e5;
+  color:#fff;
+}
+.items{
+  border:1px solid #ddd;
+}
+form input, form button{
+  width:100%;
+  padding:10px;
+  margin-bottom:10px;
+  border-radius:8px;
+  border:1px solid #ccc;
+}
+form button{
+  background:#4f46e5;
+  color:#fff;
+  border:none;
+  cursor:pointer;
+}
+#error{
+  color:red;
+  text-align:center;
+  font-size:14px;
+}
+ul{list-style:none;padding:0}
+li{
+  display:flex;
+  justify-content:space-between;
+  border:1px solid #ddd;
+  padding:8px;
+  border-radius:8px;
+  margin-bottom:6px;
+}
+.del{
+  color:red;
+  margin-left:8px;
+  cursor:pointer;
+  border:none;
+  background:none;
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+  <h1>Expense counter</h1>
+
+  <div class="summary">
+    <div class="box total">
+      <small>Total Amount</small>
+      <h2 id="total">$0</h2>
+    </div>
+    <div class="box items">
+      <small>Items</small>
+      <h2 id="count">0</h2>
+    </div>
+  </div>
+
+  <form id="form">
+    <input id="name" type="text" placeholder="Expense name">
+    <input id="amount" type="number" placeholder="Amount">
+    <button>Add Expense</button>
+    <p id="error" style="display:none;"></p>
+  </form>
+
+  <ul id="list"></ul>
+</div>
+
+<script>
+let expenses = [];
+
+const form = document.getElementById("form");
+const list = document.getElementById("list");
+const total = document.getElementById("total");
+const count = document.getElementById("count");
+const error = document.getElementById("error");
+
+form.addEventListener("submit", e => {
+  e.preventDefault();
+
+  let name = document.getElementById("name").value.trim();
+  let amount = Number(document.getElementById("amount").value);
+
+  if(!name || amount <= 0){
+    error.textContent = "Enter valid data";
+    error.style.display = "block";
+    return;
+  }
+  error.style.display = "none";
+
+  expenses.push({name, amount});
+  form.reset();
+  update();
+});
+
+function update(){
+  list.innerHTML = "";
+  let sum = 0;
+
+  expenses.forEach((e,i)=>{
+    sum += e.amount;
+    list.innerHTML += `
+      <li>
+        <span>${e.name}</span>
+        <span>$${e.amount}
+          <button class="del" onclick="del(${i})">X</button>
+        </span>
+      </li>`;
+  });
+
+  total.textContent = "$" + sum;
+  count.textContent = expenses.length;
+}
+
+function del(i){
+  expenses.splice(i,1);
+  update();
+}
+</script>
+
+</body>
+</html>
